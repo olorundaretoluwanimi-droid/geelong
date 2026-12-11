@@ -186,6 +186,7 @@ for a, b in spans_v: g[int(a * SR):int(b * SR)] = np.minimum(g[int(a * SR):int(b
 g = uniform_filter1d(g, int(.5 * SR)); mus *= g[:, None]
 h7 = VO['h07']; i0, i1 = int(h7['t'] * SR), int((h7['t'] + h7['d'] + .2) * SR); fx[i0:i1] *= .55   # the ident under "This is Works Town."
 out = mus * 14.0 + fx * .7 + voc
+if os.environ.get('STEM'): sf.write(os.path.join(D, 'out/stem_bed.wav'), (mus * 14.0 + fx * .7).astype(np.float32), SR)
 tail = int(3.0 * SR); out[-tail:] *= np.linspace(1, 0, tail)[:, None]
 def tp_limit(x, ceil):
     from scipy.signal import resample_poly
