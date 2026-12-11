@@ -1,0 +1,838 @@
+[
+ {
+  "id": "h01",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "On the twenty-sixth of September, twenty sixteen, about two hundred workers gathered around two engines at the end of a line in Geelong.",
+  "subs": [
+   "On 26 September 2016, about two hundred workers",
+   "gathered around two engines",
+   "at the end of a line in Geelong."
+  ]
+ },
+ {
+  "id": "h02",
+  "chapter": "hook",
+  "voice": "",
+  "text": "",
+  "subs": [],
+  "card": {
+   "hold": 6.0,
+   "q": [
+    "Proudly built in Geelong",
+    "26 September 2016"
+   ],
+   "who": "The placard over the last two engines",
+   "role": "FORD GEELONG ENGINE PLANT",
+   "src": "As reported by WhichCar, 2016",
+   "kind": "placard"
+  }
+ },
+ {
+  "id": "h03",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "They were the last engines Ford would ever build in Australia.",
+  "subs": [
+   "They were the last engines Ford would ever build in Australia."
+  ]
+ },
+ {
+  "id": "h04",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Eleven days later, the last Ford car was finished an hour up the road. Not one Geelong worker was in the room.",
+  "subs": [
+   "Eleven days later, the last Ford car was finished",
+   "an hour up the road.",
+   "Not one Geelong worker was in the room."
+  ]
+ },
+ {
+  "id": "h05",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Geelong is where Ford Australia began. For ninety-one years it built the heart of every Australian Ford: its engine. So how did the town where it all started end up watching the end on a screen?",
+  "subs": [
+   "Geelong is where Ford Australia began.",
+   "For ninety-one years it built the heart of every Australian Ford:",
+   "its engine.",
+   "So how did the town where it all started",
+   "end up watching the end on a screen?"
+  ]
+ },
+ {
+  "id": "h06",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "This is the story of the people who built it. A farmer's wife, a young designer, the families across the road, and the last three hundred. Every photograph is real, and every one is labelled with its place and its year.",
+  "subs": [
+   "This is the story of the people who built it.",
+   "A farmer's wife, a young designer,",
+   "the families across the road, and the last three hundred.",
+   "Every photograph is real,",
+   "and every one is labelled with its place and its year."
+  ]
+ },
+ {
+  "id": "h06b",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "This is Geelong.",
+  "subs": [
+   "This is Geelong."
+  ]
+ },
+ {
+  "id": "h07",
+  "chapter": "hook",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "This is Works Town.",
+  "subs": [
+   "This is Works Town."
+  ]
+ },
+ {
+  "id": "b01",
+  "chapter": "wad",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Before. Wadda-wurrung Country.",
+  "subs": [
+   "Before · Wadawurrung Country"
+  ]
+ },
+ {
+  "id": "b02",
+  "chapter": "wad",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "This is Core-eye-oh Bay, on the western side of Port Phillip. It is Wadda-wurrung Country. The Wadda-wurrung people had a name for the land here: Jillang, a tongue of land. The city's name comes from it.",
+  "subs": [
+   "This is Corio Bay, on the western side of Port Phillip.",
+   "It is Wadawurrung Country.",
+   "The Wadawurrung had a name for the land here:",
+   "Djilang, “tongue of land”.",
+   "The city's name comes from it."
+  ]
+ },
+ {
+  "id": "b03",
+  "chapter": "wad",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "To the north, the granite peaks of the You Yangs. Between them and the water, flat grassland, running down to a deep, sheltered bay.",
+  "subs": [
+   "To the north, the granite peaks of the You Yangs.",
+   "Between them and the water, flat grassland,",
+   "running down to a deep, sheltered bay."
+  ]
+ },
+ {
+  "id": "b04",
+  "chapter": "wad",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "By the nineteen-twenties Geelong was a wool town, with a port, railways, and people looking for work. So why would a car company come here?",
+  "subs": [
+   "By the 1920s Geelong was a wool town,",
+   "with a port, railways, and people looking for work.",
+   "So why would a car company come here?"
+  ]
+ },
+ {
+  "id": "w01",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Eleven days left. Nineteen twenty-five. The wool store.",
+  "subs": [
+   "11 days left · 1925 · The wool store"
+  ]
+ },
+ {
+  "id": "w02",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "On the thirty-first of March, nineteen twenty-five, the Ford Motor Company named Geelong its Australian headquarters. It wanted the port, the railways, the land, and the workers.",
+  "subs": [
+   "On 31 March 1925, the Ford Motor Company",
+   "named Geelong its Australian headquarters.",
+   "It wanted the port, the railways,",
+   "the land, and the workers."
+  ]
+ },
+ {
+  "id": "w03",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "There was no factory yet. So Ford rented a wool store on the waterfront, owned by Dal-getty, and set up a short assembly line inside it.",
+  "subs": [
+   "There was no factory yet.",
+   "So Ford rented a wool store on the waterfront, owned by Dalgety,",
+   "and set up a short assembly line inside it."
+  ]
+ },
+ {
+  "id": "w04",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "On the first of July, nineteen twenty-five, the first Model T assembled in Australia rolled out of it. It cost about a hundred and eighty-five pounds. Locals called it the Dal-getty.",
+  "subs": [
+   "On 1 July 1925, the first Model T assembled in Australia",
+   "rolled out of it.",
+   "It cost about £185.",
+   "Locals called it “the Dalgety”."
+  ]
+ },
+ {
+  "id": "w05",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Meanwhile, on forty hectares of paddock north of the town, at Norlane, the real factory was going up.",
+  "subs": [
+   "Meanwhile, on forty hectares of paddock north of the town,",
+   "at Norlane, the real factory was going up."
+  ]
+ },
+ {
+  "id": "w06",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "By nineteen twenty-six, both buildings were finished. It was the first factory in Victoria built for mass production on an assembly line.",
+  "subs": [
+   "By 1926, both buildings were finished.",
+   "It was the first factory in Victoria",
+   "built for mass production on an assembly line."
+  ]
+ },
+ {
+  "id": "w07",
+  "chapter": "d11",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Brick fronts on Melbourne Road, saw-tooth roofs behind, the bay at the back door. Now the factory needed people. And one of them would build something Ford hadn't thought of.",
+  "subs": [
+   "Brick fronts on Melbourne Road, saw-tooth roofs behind,",
+   "the bay at the back door.",
+   "Now the factory needed people.",
+   "And one of them would build something Ford hadn't thought of."
+  ]
+ },
+ {
+  "id": "l01",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ten days left. Nineteen thirty-two. The letter.",
+  "subs": [
+   "10 days left · 1932 · The letter"
+  ]
+ },
+ {
+  "id": "l02",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The Depression. On a farm somewhere in Victoria, a woman sat down and wrote to Ford's managing director in Geelong.",
+  "subs": [
+   "The Depression.",
+   "On a farm somewhere in Victoria, a woman sat down",
+   "and wrote to Ford's managing director in Geelong."
+  ]
+ },
+ {
+  "id": "l03",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Her family couldn't afford two vehicles. She wanted one they could drive to church on Sunday, and take the pigs to market in on Monday.",
+  "subs": [
+   "Her family couldn't afford two vehicles.",
+   "She wanted one they could drive to church on Sunday,",
+   "and take the pigs to market in on Monday."
+  ]
+ },
+ {
+  "id": "l04",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The letter was passed down to Ford's only designer. His name was Lew Bant. He was twenty-two.",
+  "subs": [
+   "The letter was passed down to Ford's only designer.",
+   "His name was Lew Bandt. He was twenty-two."
+  ]
+ },
+ {
+  "id": "l05",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Bant took the front of a coupe, a car with a roof and wind-up windows, and joined it to a steel tray at the back. A car in the front. A truck behind.",
+  "subs": [
+   "Bandt took the front of a coupe,",
+   "a car with a roof and wind-up windows,",
+   "and joined it to a steel tray at the back.",
+   "A car in the front. A truck behind."
+  ]
+ },
+ {
+  "id": "l06",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The Ford coupe utility went on sale in nineteen thirty-four, built in Geelong. When Henry Ford saw it, he gave it a name.",
+  "subs": [
+   "The Ford coupe utility went on sale in 1934, built in Geelong.",
+   "When Henry Ford saw it, he gave it a name."
+  ]
+ },
+ {
+  "id": "l07",
+  "chapter": "d10",
+  "voice": "",
+  "text": "",
+  "subs": [],
+  "card": {
+   "hold": 5.0,
+   "q": [
+    "“the kangaroo chaser”"
+   ],
+   "who": "Henry Ford",
+   "role": "ON THE AUSTRALIAN COUPE UTILITY",
+   "src": "As recorded by Ford Australia, 2025"
+  }
+ },
+ {
+  "id": "l08",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Australians just called it the ute. Bant stayed at Ford for forty-six years. In nineteen eighty-seven he died at the wheel of a ute, a nineteen thirty-four one he'd restored, near Bannockburn, not far from Geelong.",
+  "subs": [
+   "Australians just called it the ute.",
+   "Bandt stayed at Ford for forty-six years.",
+   "In 1987 he died at the wheel of a 1934 ute he'd restored,",
+   "near Bannockburn, not far from Geelong."
+  ]
+ },
+ {
+  "id": "l09",
+  "chapter": "d10",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The letter that started it hasn't survived. Nobody kept her name. Then came the war. What would happen to the factory?",
+  "subs": [
+   "The letter that started it hasn't survived.",
+   "Nobody kept her name.",
+   "Then came the war.",
+   "What would happen to the factory?"
+  ]
+ },
+ {
+  "id": "n01",
+  "chapter": "d8",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Eight days left. Nineteen forty-three. Norman Lane.",
+  "subs": [
+   "8 days left · 1943 · Norman Lane"
+  ]
+ },
+ {
+  "id": "n02",
+  "chapter": "d8",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "In the Second World War, the Geelong plant built vehicles for the armed forces. Many of its own men had gone to fight.",
+  "subs": [
+   "In the Second World War, the Geelong plant",
+   "built vehicles for the armed forces.",
+   "Many of its own men had gone to fight."
+  ]
+ },
+ {
+  "id": "n03",
+  "chapter": "d8",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "One local serviceman, Norman Lane, was captured when Singapore fell. He was sent to work on the Burma-Thailand railway as a prisoner of war. He died there in nineteen forty-three.",
+  "subs": [
+   "One local serviceman, Norman Lane,",
+   "was captured when Singapore fell.",
+   "He was sent to work on the Burma–Thailand railway",
+   "as a prisoner of war.",
+   "He died there in 1943."
+  ]
+ },
+ {
+  "id": "n04",
+  "chapter": "d8",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "After the war, the empty paddocks north of the factory were given his name. Norlane. Who would come to live there?",
+  "subs": [
+   "After the war, the empty land north of the factory",
+   "was given his name. Norlane.",
+   "Who would come to live there?"
+  ]
+ },
+ {
+  "id": "a01",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Seven days left. Nineteen forty-seven. Across the road.",
+  "subs": [
+   "7 days left · 1947 · Across the road"
+  ]
+ },
+ {
+  "id": "a02",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Thirty September, twenty sixteen. The local paper reports that no Geelong worker will be at the big farewell. To understand why that hurt, go back to nineteen forty-seven.",
+  "subs": [
+   "30 September 2016.",
+   "The local paper reports that no Geelong worker",
+   "will be at the big farewell.",
+   "To understand why that hurt, go back to 1947."
+  ]
+ },
+ {
+  "id": "a03",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Australia wanted people, and Ford wanted workers. That year the Housing Commission began building a new suburb across the road from the factory: Norlane.",
+  "subs": [
+   "Australia wanted people, and Ford wanted workers.",
+   "That year the Housing Commission began building",
+   "a new suburb across the road from the factory:",
+   "Norlane."
+  ]
+ },
+ {
+  "id": "a04",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "There weren't enough builders or bricks. So more than twelve hundred of the houses came as prefabricated kits, from Holland and from France.",
+  "subs": [
+   "There weren't enough builders or bricks.",
+   "So more than 1,200 of the houses came as prefabricated kits,",
+   "from Holland and from France."
+  ]
+ },
+ {
+  "id": "a05",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The families came from further still. From Britain, the Netherlands, Italy, Yugoslavia. Many walked across the road to start at Ford.",
+  "subs": [
+   "The families came from further still.",
+   "From Britain, the Netherlands, Italy, Yugoslavia.",
+   "Many walked across the road to start at Ford."
+  ]
+ },
+ {
+  "id": "a06",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "By nineteen fifty-three Ford was Geelong's biggest employer, with more than five thousand workers. Two years later a government photographer stood at the gate as a shift came out, and wrote a caption.",
+  "subs": [
+   "By 1953 Ford was Geelong's biggest employer,",
+   "with more than five thousand workers.",
+   "Two years later a government photographer stood at the gate",
+   "as a shift came out, and wrote a caption."
+  ]
+ },
+ {
+  "id": "a07",
+  "chapter": "d7",
+  "voice": "",
+  "text": "",
+  "subs": [],
+  "card": {
+   "hold": 7.0,
+   "q": [
+    "Migrant workers arriving at Ford Motor Works, Geelong.",
+    "About 54 per cent of the 4500 workers at Ford are migrants"
+   ],
+   "who": "Commonwealth photographer",
+   "role": "PHOTO CAPTION, 1955",
+   "src": "NAA: A12111, 1/1955/16/12A"
+  }
+ },
+ {
+  "id": "a08",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "One of them was Branko Katcha-venda. He came from Yugoslavia. In nineteen fifty-nine, after nine years in Australia, he was a machinist at the Geelong factory.",
+  "subs": [
+   "One of them was Branko Kacavenda.",
+   "He came from Yugoslavia.",
+   "In 1959, after nine years in Australia,",
+   "he was a machinist at the Geelong factory."
+  ]
+ },
+ {
+  "id": "a09",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Locals had a name for the place. Fordtown. The factory on one side of the road, the families on the other.",
+  "subs": [
+   "Locals had a name for the place. Fordtown.",
+   "The factory on one side of the road,",
+   "the families on the other."
+  ]
+ },
+ {
+  "id": "a10",
+  "chapter": "d7",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "So if the town and the factory had grown up together, why did the car leave?",
+  "subs": [
+   "So if the town and the factory had grown up together,",
+   "why did the car leave?"
+  ]
+ },
+ {
+  "id": "e01",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Five days left. Nineteen fifty-nine. The heart stays.",
+  "subs": [
+   "5 days left · 1959 · The heart stays"
+  ]
+ },
+ {
+  "id": "e02",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ford was planning a new car for Australia, the Falcon. It needed a bigger plant, closer to Melbourne. It built one at Broadmeadows, about an hour up the road.",
+  "subs": [
+   "Ford was planning a new car for Australia, the Falcon.",
+   "It needed a bigger plant, closer to Melbourne.",
+   "It built one at Broadmeadows,",
+   "about an hour up the road."
+  ]
+ },
+ {
+  "id": "e03",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "From nineteen fifty-nine, the cars were put together there. Geelong kept the engines, and the presses that stamped the panels.",
+  "subs": [
+   "From 1959, the cars were put together there.",
+   "Geelong kept the engines,",
+   "and the presses that stamped the panels."
+  ]
+ },
+ {
+  "id": "e04",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The Falcon's six-cylinder engines were cast and machined in Geelong. From nineteen seventy, the V8s too.",
+  "subs": [
+   "The Falcon's six-cylinder engines",
+   "were cast and machined in Geelong.",
+   "From 1970, the V8s too."
+  ]
+ },
+ {
+  "id": "e05",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "And from two thousand and two, the Barra. A big, tough straight six that people still swear by. Plenty of them are still on the road.",
+  "subs": [
+   "And from 2002, the Barra.",
+   "A big, tough straight six that people still swear by.",
+   "Plenty of them are still on the road."
+  ]
+ },
+ {
+  "id": "e06",
+  "chapter": "d5",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "So the town kept the heart, but not the car. For more than fifty years, that was enough. When did the end begin?",
+  "subs": [
+   "So the town kept the heart, but not the car.",
+   "For more than fifty years, that was enough.",
+   "When did the end begin?"
+  ]
+ },
+ {
+  "id": "c01",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Three days left. Twenty thirteen. Why it closed.",
+  "subs": [
+   "3 days left · 2013 · Why it closed"
+  ]
+ },
+ {
+  "id": "c02",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "On the twenty-third of May, twenty thirteen, Ford Australia announced it would stop making cars and engines in Australia in October twenty sixteen.",
+  "subs": [
+   "On 23 May 2013, Ford Australia announced",
+   "it would stop making cars and engines in Australia",
+   "in October 2016."
+  ]
+ },
+ {
+  "id": "c03",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Five hundred and ten jobs would go at Geelong. Six hundred and fifty at Broadmeadows. Ford gave its reasons in its own words.",
+  "subs": [
+   "510 jobs would go at Geelong.",
+   "650 at Broadmeadows.",
+   "Ford gave its reasons in its own words."
+  ]
+ },
+ {
+  "id": "c04",
+  "chapter": "d3",
+  "voice": "",
+  "text": "",
+  "subs": [],
+  "card": {
+   "hold": 7.5,
+   "q": [
+    "Our costs are double that of Europe",
+    "and nearly four times Ford in Asia"
+   ],
+   "who": "Ford Australia",
+   "role": "ANNOUNCING THE CLOSURE, 23 MAY 2013",
+   "src": "As reported by GoAuto and Bloomberg",
+   "kind": "ledger"
+  }
+ },
+ {
+  "id": "c05",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ford had been losing money on making cars here for years. It said its costs were too high, and the market too small, to keep going.",
+  "subs": [
+   "Ford had been losing money on making cars here for years.",
+   "It said its costs were too high,",
+   "and the market too small, to keep going."
+  ]
+ },
+ {
+  "id": "c06",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "People still argue about who's to blame. Governments, the dollar, Detroit. We'll leave that to you. What's certain is that Ford wasn't the last.",
+  "subs": [
+   "People still argue about who's to blame.",
+   "Governments, the dollar, Detroit.",
+   "We'll leave that to you.",
+   "What's certain is that Ford wasn't the last."
+  ]
+ },
+ {
+  "id": "c07",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Within a year, Holden and Toyota said they would close too. Both stopped building cars in October twenty seventeen.",
+  "subs": [
+   "Within a year, Holden and Toyota said they would close too.",
+   "Both stopped building cars in October 2017."
+  ]
+ },
+ {
+  "id": "c08",
+  "chapter": "d3",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ford gave its workers three years' notice, and a program to help them find new work. Three years to count down. What were the last days like?",
+  "subs": [
+   "Ford gave its workers three years' notice,",
+   "and a program to help them find new work.",
+   "Three years to count down.",
+   "What were the last days like?"
+  ]
+ },
+ {
+  "id": "f01",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Last day. Twenty sixteen. The screen.",
+  "subs": [
+   "Last day · 2016 · The screen"
+  ]
+ },
+ {
+  "id": "f02",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "By September twenty sixteen, about three hundred people were left at Geelong, down from five hundred and ten.",
+  "subs": [
+   "By September 2016, about three hundred people",
+   "were left at Geelong, down from 510."
+  ]
+ },
+ {
+  "id": "f03",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "On the twenty-sixth, the last two engines came off the line under that placard. About two hundred workers stood around them.",
+  "subs": [
+   "On the 26th, the last two engines came off the line",
+   "under that placard.",
+   "About two hundred workers stood around them."
+  ]
+ },
+ {
+  "id": "f04",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Then came the last car. On the seventh of October, at Broadmeadows, the final Falcon was finished, an X R six.",
+  "subs": [
+   "Then came the last car.",
+   "On 7 October, at Broadmeadows,",
+   "the final Falcon was finished."
+  ]
+ },
+ {
+  "id": "f05",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "The Geelong workers weren't there. Ford set up a screen inside the Geelong plant so they could watch. Ford said the workers had asked for privacy.",
+  "subs": [
+   "The Geelong workers weren't there.",
+   "Ford set up a screen inside the Geelong plant",
+   "so they could watch.",
+   "Ford said the workers had asked for privacy."
+  ]
+ },
+ {
+  "id": "f06",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "About six hundred jobs ended that day, across both plants. About a hundred and twenty stayed on to take the factories apart.",
+  "subs": [
+   "About six hundred jobs ended that day, across both plants.",
+   "About 120 stayed on to take the factories apart."
+  ]
+ },
+ {
+  "id": "f07",
+  "chapter": "d0",
+  "voice": "",
+  "text": "",
+  "subs": [],
+  "card": {
+   "hold": 6.0,
+   "q": [
+    "“with magnificent dignity”"
+   ],
+   "who": "A union official",
+   "role": "ON HOW THE WORKERS HANDLED THE LAST DAY, 7 OCTOBER 2016",
+   "src": "As reported by Reuters"
+  }
+ },
+ {
+  "id": "f08",
+  "chapter": "d0",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ninety-one years after the Dal-getty. So what's left now?",
+  "subs": [
+   "Ninety-one years after the Dalgety.",
+   "So what's left now?"
+  ]
+ },
+ {
+  "id": "m01",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Now. What's left.",
+  "subs": [
+   "Now · What's left"
+  ]
+ },
+ {
+  "id": "m02",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "In twenty nineteen, the Pel-leegra Group bought the Geelong site, and gave it a new name: Fortek. The brick fronts on Melbourne Road are still there. Inside, there are new businesses.",
+  "subs": [
+   "In 2019, the Pelligra Group bought the Geelong site,",
+   "and gave it a new name: Fortek.",
+   "The brick fronts on Melbourne Road are still there.",
+   "Inside, there are new businesses."
+  ]
+ },
+ {
+  "id": "m03",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ford didn't leave completely. It kept its research, design and engineering at the back of the North Geelong site, and it still designs and tests vehicles in Victoria.",
+  "subs": [
+   "Ford didn't leave completely.",
+   "It kept its research, design and engineering",
+   "at the back of the North Geelong site,",
+   "and it still designs and tests vehicles in Victoria."
+  ]
+ },
+ {
+  "id": "m04",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "In twenty twenty-one, during the pandemic, the old plant became Geelong's mass vaccination centre. Some of the people working there had once worked for Ford.",
+  "subs": [
+   "In 2021, during the pandemic,",
+   "the old plant became Geelong's mass vaccination centre.",
+   "Some of the people working there",
+   "had once worked for Ford."
+  ]
+ },
+ {
+  "id": "m05",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Others went too. Alcoa's smelter at Point Henry, across the bay, closed in twenty fourteen. But Geelong didn't empty. It has kept on growing.",
+  "subs": [
+   "Others went too.",
+   "Alcoa's smelter at Point Henry, across the bay, closed in 2014.",
+   "But Geelong didn't empty.",
+   "It has kept on growing."
+  ]
+ },
+ {
+  "id": "m06",
+  "chapter": "now",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Norlane is still across the road. Many of the families who came for Ford are still there. Still on Wadda-wurrung Country, as it always was.",
+  "subs": [
+   "Norlane is still across the road.",
+   "Many of the families who came for Ford are still there.",
+   "Still on Wadawurrung Country, as it always was."
+  ]
+ },
+ {
+  "id": "z01",
+  "chapter": "close",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Nobody kept her letter. Nobody kept her name. She wanted one vehicle, for church on Sunday and pigs on Monday.",
+  "subs": [
+   "Nobody kept her letter. Nobody kept her name.",
+   "She wanted one vehicle,",
+   "for church on Sunday and pigs on Monday."
+  ]
+ },
+ {
+  "id": "z02",
+  "chapter": "close",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Ninety years on, the thing she asked for is on Australian roads every day. Built, for most of its life, around a heart made in Geelong.",
+  "subs": [
+   "Ninety years on, the thing she asked for",
+   "is on Australian roads every day.",
+   "Built, for most of its life,",
+   "around a heart made in Geelong."
+  ]
+ },
+ {
+  "id": "z03",
+  "chapter": "close",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Did someone in your family work at Ford in Geelong? Tell us which plant, and which years, in the comments.",
+  "subs": [
+   "Did someone in your family work at Ford in Geelong?",
+   "Tell us which plant, and which years, in the comments."
+  ]
+ },
+ {
+  "id": "z04",
+  "chapter": "close",
+  "voice": "elevenlabs_nQrhhugoT2bDFBfb4NDd",
+  "text": "Next time on Works Town: Yallourn.",
+  "subs": [
+   "Next time on Works Town: Yallourn."
+  ]
+ }
+]

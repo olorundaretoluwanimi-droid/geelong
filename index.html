@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The Last 11 Days of Ford Australia's First Factory</title>
+<style>
+@font-face{font-family:Sans;src:url(fonts/sans400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Sans;src:url(fonts/sans500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Sans;src:url(fonts/sans700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Mono;src:url(fonts/mono400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Mono;src:url(fonts/mono600.woff2) format('woff2');font-weight:600}
+@font-face{font-family:SerifI;src:url(fonts/serifi.woff2) format('woff2');font-style:italic;font-weight:400}
+@font-face{font-family:Adv;src:url(fonts/adv700.otf) format('opentype');font-weight:700}
+html,body{margin:0;background:#141311;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Works Town, Episode 3: "The Last 11 Days of Ford Australia's First Factory" (Ford Geelong). The Visual Investigation look on Works Town's brand:
+// coal ground, sepia archive layer, bone paper cards, brass for dates and numbers, IBM Plex captions (47 px), Adventor for stamps and chapter tags.
+// This episode's motion graphics (tools/wt_graphics.js, spliced below): the split-flap countdown, bundy time cards, the placard plate,
+// Port Phillip maps, the letter → blueprint, the houses across the road, the clock-card rack, the engine that stays, cost bars, the screen, the site sign.
+// Small archive prints (NAA previews) sit as mounted prints on a dark, blurred enlargement of themselves. render(t) is deterministic.
+const W = 1920, H = 1080, cv = document.getElementById('c'), x = cv.getContext('2d');
+const C = { bg: '#141311', line: '#3a352d', paper: '#EEE7D8', ink: '#2A2118', ink2: '#5d5040', brass: '#E3B653', tagb: '#BA8F48', cream: '#EEE7D8',
+            dim: '#A89E8A', faint: '#5e574c', sea: '#0f1112', land: '#26221c' };
+let FILM = { scenes: [], subs: [], dur: 10 }, MAP = null, SIZES = {}, SPECK, GRAIN = [], ERA = 'm', NOW = 0;
+const IM = {}, BLUR = {};
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+const eo = k => 1 - Math.pow(1 - k, 3), eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eback = k => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+function rnd(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function load(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { console.warn('missing', src); r(null); }; i.src = src; }); }
+const AT = (s, v) => v == null ? s.t0 + .4 : v < 0 ? s.t0 + (-v) * (s.vd || (s.t1 - s.t0)) : s.t0 + v;
+const LK = (t, s) => seg(t, s.t0, s.t1);
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function makeSpeck() { const c = mk(512, 512), g = c.getContext('2d'), R = rnd(23); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${R() * .9})`; g.beginPath(); g.arc(R() * 512, R() * 512, R() * 2.2, 0, 7); g.fill(); } return c; }
+function makeGrain() { for (let k = 0; k < 6; k++) { const c = mk(256, 256), g = c.getContext('2d'), d = g.createImageData(256, 256), R = rnd(100 + k);
+  for (let i = 0; i < d.data.length; i += 4) { const n = 128 + (R() + R() + R() + R() - 2) * 70; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); GRAIN.push(g.createPattern(c, 'repeat')); } }
+
+// ── type ──
+function fontOf(o, size) {
+  const s = size || o.s || 30; if (o.it) return `italic 400 ${s}px SerifI`; if (o.f === 'Adv') return `700 ${s}px Adv`;
+  const fam = o.f === 'Mono' ? 'Mono' : 'Sans'; let w = o.w || 400; w = fam === 'Mono' ? (w >= 500 ? 600 : 400) : (w >= 650 ? 700 : w >= 450 ? 500 : 400);
+  return `${w} ${s}px ${fam}`;
+}
+let REC = null;
+function txt(s, X, Y, o = {}) {
+  x.save(); x.globalAlpha *= o.a ?? 1; x.font = fontOf(o); x.fillStyle = o.c || C.cream;
+  x.textAlign = o.al || 'left'; x.textBaseline = o.bl || 'alphabetic'; if (o.ls) x.letterSpacing = o.ls + 'px';
+  if (o.sh) { x.shadowColor = o.sh; x.shadowBlur = o.sb ?? 10; }
+  x.fillText(s, X, Y); const m = x.measureText(s).width; x.restore();
+  if (o.id && REC && (o.a ?? 1) > .5) { const x0 = o.al === 'center' ? X - m / 2 : o.al === 'right' ? X - m : X; REC.push({ id: o.id, text: s, x0, y0: Y - (o.s || 30), x1: x0 + m, y1: Y }); }
+  return m;
+}
+function measure(s, o) { x.save(); x.font = fontOf(o); if (o.ls) x.letterSpacing = o.ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+function hair(a, b, c, d, col = C.line, lw = 1.5) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
+function shade(X, Y, w, h, a = .85) { x.save(); x.globalAlpha *= a; x.fillStyle = C.bg; x.fillRect(X, Y, w, h); x.restore(); }
+function drop(s, X, Y, t, t0, o = {}) {   // letters drop in (ease-back), Adventor
+  o = Object.assign({ f: 'Adv' }, o); const fs = o.s || 90, al = o.al || 'left', st = o.st ?? .03, wd = measure(s, o); let cx = al === 'center' ? X - wd / 2 : al === 'right' ? X - wd : X;
+  x.save(); x.font = fontOf(o); if (o.ls) x.letterSpacing = o.ls + 'px'; x.fillStyle = o.c || C.cream; x.textBaseline = 'alphabetic';
+  if (o.sh) { x.shadowColor = o.sh; x.shadowBlur = 16; }
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i], cw = x.measureText(ch).width + (o.ls || 0), k = seg(t, t0 + i * st, t0 + i * st + .26);
+    if (k > 0) { const e = eback(k); x.save(); x.globalAlpha *= clamp(k * 3) * (o.a ?? 1); x.translate(cx + cw / 2, Y - fs * .5 * (1 - e)); x.fillText(ch, -cw / 2 + (o.ls || 0) / 2, 0); x.restore(); }
+    cx += cw;
+  }
+  x.restore(); const x0 = al === 'center' ? X - wd / 2 : al === 'right' ? X - wd : X;
+  if (o.id && REC && seg(t, t0 + s.length * st, t0 + s.length * st + .3) >= 1) REC.push({ id: o.id, text: s, x0, y0: Y - fs, x1: x0 + wd, y1: Y });
+  return wd;
+}
+function stamp(s, X, Y, t, t0, o = {}) {   // a brass stamp for dates and numbers (Adventor), lands from 1.5× in 0.14 s
+  const k = seg(t, t0, t0 + .14); if (k <= 0) return; const fs = o.s || 96, sc = lerp(1.5, 1, eo(k)), wd = measure(s, { s: fs, f: 'Adv', ls: 2 });
+  const c = mk(Math.ceil(wd + 64), Math.ceil(fs * 1.5)), g = c.getContext('2d');
+  g.font = `700 ${fs}px Adv`; g.letterSpacing = '2px'; g.fillStyle = o.c || C.brass; g.textBaseline = 'middle'; g.fillText(s, 32, c.height / 2 + fs * .06);
+  if (o.box !== false) { g.strokeStyle = o.c || C.brass; g.lineWidth = Math.max(2, fs * .05); g.strokeRect(10, 6, c.width - 20, c.height - 12); }
+  g.globalCompositeOperation = 'destination-out'; g.globalAlpha = .3; g.drawImage(SPECK, (o.seed || 0) * 37 % 200, 0, c.width, c.height, 0, 0, c.width, c.height);
+  x.save(); x.translate(X, Y); x.rotate((o.rot ?? -3) * Math.PI / 180); x.scale(sc, sc); x.globalAlpha *= k * (o.a ?? .96);
+  x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 14; x.drawImage(c, -c.width / 2, -c.height / 2); x.restore();
+  if (o.id && REC) REC.push({ id: o.id, text: s, x0: X - wd / 2, y0: Y - fs / 2, x1: X + wd / 2, y1: Y + fs / 2 });
+}
+const num = (v, d = 0) => v.toLocaleString('en-AU', { minimumFractionDigits: d, maximumFractionDigits: d });
+function paperCard(X, Y, w, h, t = 0) { x.fillStyle = C.paper; x.fillRect(X, Y, w, h); x.save(); x.globalAlpha = .1; x.globalCompositeOperation = 'multiply'; x.fillStyle = GRAIN[Math.floor(t * 30) % 6]; x.fillRect(X, Y, w, h); x.restore();
+  x.strokeStyle = '#cbbf a5'.replace(' ', ''); x.lineWidth = 1; x.strokeRect(X + .5, Y + .5, w - 1, h - 1); }
+function srcTag(s, X, Y, a = 1, id) { if (!s) return; x.save(); x.globalAlpha *= a; x.fillStyle = C.tagb; x.beginPath(); x.arc(X + 6, Y - 6, 6, 0, 7); x.fill();
+  txt(s, X + 20, Y, { s: 17, f: 'Mono', w: 600, ls: 1, c: C.cream, id, sh: 'rgba(0,0,0,.9)', sb: 6 }); x.restore(); }
+function capPill(s, X, Y, a = 1) {   // place · year caption: coal box with a small brass tag (the thumbnail caption box, in motion)
+  const lines = String(s).split('\n').map(l => l.toUpperCase()), fs = 20, wd = Math.max(...lines.map(l => measure(l, { s: fs, f: 'Adv', ls: 3 }))) + 70, ht = lines.length * 30 + 22;
+  x.save(); x.globalAlpha *= a; shade(X, Y - ht, wd, ht, .88); x.fillStyle = C.tagb; x.beginPath(); x.arc(X + 24, Y - ht / 2, 9, 0, 7); x.fill();
+  x.fillStyle = C.bg; x.beginPath(); x.arc(X + 24, Y - ht / 2 - 5, 2.2, 0, 7); x.fill();
+  lines.forEach((l, i) => txt(l, X + 48, Y - ht + 32 + i * 30, { s: fs, f: 'Adv', ls: 3, c: C.cream, id: 'cp' + i })); x.restore();
+}
+function ground() { x.fillStyle = C.bg; x.fillRect(0, 0, W, H); }
+
+// ── the brass tag ──
+const TAGC = new Map();
+function tagImg(r, text, o = {}) {   // a round brass tally tag of radius r, stamped with text; cached
+  const key = r + '|' + text + '|' + (o.dim || 0); if (TAGC.has(key)) return TAGC.get(key);
+  const S = Math.ceil(r * 2 + 8), c = mk(S, S), g = c.getContext('2d'), cx = S / 2, cy = S / 2, R = rnd(text.length * 31 + r);
+  const gr = g.createRadialGradient(cx - r * .35, cy - r * .4, r * .1, cx, cy, r * 1.05);
+  if (o.dim) { gr.addColorStop(0, '#5a4527'); gr.addColorStop(1, '#33260f'); } else { gr.addColorStop(0, '#d9ad62'); gr.addColorStop(.6, '#BA8F48'); gr.addColorStop(1, '#8a6630'); }
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  g.globalAlpha = .08; for (let i = 0; i < r * 3; i++) { g.fillStyle = R() < .5 ? '#000' : '#fff'; g.beginPath(); g.arc(cx + (R() - .5) * r * 1.8, cy + (R() - .5) * r * 1.8, R() * 1.6, 0, 7); g.fill(); } g.globalAlpha = 1;
+  g.strokeStyle = o.dim ? 'rgba(0,0,0,.35)' : 'rgba(70,50,20,.55)'; g.lineWidth = Math.max(1.5, r * .035); g.beginPath(); g.arc(cx, cy, r * .85, 0, 7); g.stroke();
+  g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(cx, cy - r * .74, r * .1, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
+  if (text) { let fs = r * (text.length <= 2 ? .72 : text.length <= 4 ? .52 : .32); g.font = `700 ${fs}px Adv`; while (g.measureText(text).width > r * 1.4) { fs *= .92; g.font = `700 ${fs}px Adv`; }
+    g.fillStyle = o.dim ? '#20170b' : '#3a2b16'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cx, cy + r * .1); }
+  TAGC.set(key, c); return c;
+}
+function nailAt(X, Y, r = 7, a = 1) { x.save(); x.globalAlpha *= a; x.fillStyle = '#4a453c'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.fillStyle = '#6e685c'; x.beginPath(); x.arc(X - r * .3, Y - r * .3, r * .4, 0, 7); x.fill(); x.restore(); }
+function hangTag(X, Y, r, text, t, t0, o = {}) {   // a tag dropped on to the nail at (X,Y) at t0, damped swing; returns visible
+  nailAt(X, Y, Math.max(4, r * .08), o.a ?? 1);
+  const k = seg(t, t0, t0 + .2); if (k <= 0) return false; const l = Math.max(0, t - t0 - .2), ang = (o.sw ?? 9) * Math.exp(-l * 1.6) * Math.sin(l * 6.2);
+  const im = tagImg(r, text, o); x.save(); x.globalAlpha *= clamp(k * 3) * (o.a ?? 1); x.translate(X, Y + (1 - eo(k)) * -r * .5); x.rotate(ang * Math.PI / 180);
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = r * .2; x.shadowOffsetY = r * .06; x.drawImage(im, -im.width / 2, -r * .74 - im.height / 2 + r); x.restore();
+  nailAt(X, Y, Math.max(3, r * .06), o.a ?? 1); return true;
+}
+
+// ── the archive layer ──
+const ERAS = { m: { f: 'saturate(.92) contrast(1.04)', g: .07, d: 0, w: 0, fl: 0 }, s: { f: 'saturate(1.05) contrast(1.06) sepia(.14)', g: .11, d: .15, w: 0, fl: .01 },
+  c: { f: 'sepia(.34) saturate(.82) contrast(1.02)', g: .15, d: .35, w: .5, fl: .02 }, b: { f: 'grayscale(1) sepia(.45) contrast(1.08) brightness(.97)', g: .18, d: .5, w: .9, fl: .03 } };
+function weave() { const e = ERAS[ERA], f = Math.floor(NOW * 24); return [Math.sin(f * 1.7) * e.w, Math.cos(f * 2.3) * e.w * .7]; }
+function dust(X, Y, w, h, amt) {
+  if (amt <= 0) return; const R = rnd(Math.floor(NOW * 24) * 7 + 1); x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip();
+  const n = Math.floor(amt * 7 * (w * h) / 1.6e6); x.fillStyle = 'rgba(10,8,6,.75)';
+  for (let i = 0; i < n; i++) { const px = X + R() * w, py = Y + R() * h, r = .6 + R() * 2.2; x.beginPath(); x.ellipse(px, py, r, r * (.4 + R()), R() * 3, 0, 7); x.fill(); }
+  x.restore();
+}
+function cover(img, X, Y, w, h, o = {}) {
+  if (!img) { x.fillStyle = '#000'; x.fillRect(X, Y, w, h); return; }
+  const e = ERAS[o.grade || ERA] || ERAS.m, [wx, wy] = o.still ? [0, 0] : weave();
+  const z = o.z || 1, s = Math.max(w / img.width, h / img.height) * z, sw = w / s, sh = h / s;
+  const sx = clamp((img.width - sw) * (o.fx ?? .5) + wx / s, 0, img.width - sw), sy = clamp((img.height - sh) * (o.fy ?? .5) + wy / s, 0, img.height - sh);
+  x.save(); x.fillStyle = '#000'; x.fillRect(X, Y, w, h); x.filter = e.f + (e.fl ? ` brightness(${1 + Math.sin(NOW * 53) * e.fl})` : '');
+  x.drawImage(img, sx, sy, sw, sh, X, Y, w, h); x.filter = 'none';
+  if (e.g) { x.globalCompositeOperation = 'overlay'; x.globalAlpha = e.g; x.fillStyle = GRAIN[Math.floor(NOW * 30) % 6]; x.fillRect(X, Y, w, h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
+  const v = x.createRadialGradient(X + w / 2, Y + h / 2, Math.min(w, h) * .35, X + w / 2, Y + h / 2, Math.max(w, h) * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${.18 + e.g})`); x.fillStyle = v; x.fillRect(X, Y, w, h);
+  x.restore(); dust(X, Y, w, h, e.d);
+}
+function blurOf(n) { if (BLUR[n]) return BLUR[n]; const im = IM[n]; if (!im) return null; const c = mk(96, 54), g = c.getContext('2d');
+  const s = Math.max(96 / im.width, 54 / im.height); g.filter = 'grayscale(.6) sepia(.5)'; g.drawImage(im, (96 - im.width * s) / 2, (54 - im.height * s) / 2, im.width * s, im.height * s); BLUR[n] = c; return c; }
+const flashK = (t, s) => s.noflash ? 0 : 1 - seg(t, s.t0, s.t0 + .12);
+function flashBox(f, X, Y, w, h) { if (f > 0) { x.save(); x.globalAlpha = f * .8; x.fillStyle = '#fff'; x.fillRect(X, Y, w, h); x.restore(); } }
+
+// ── camera ──
+function camAt(s, t) {
+  const K = s.cam || [[0, W / 2, H / 2, 1, 0]], l = t - s.t0; let i = 0; while (i < K.length - 1 && K[i + 1][0] <= l) i++;
+  const a = K[i], b = K[Math.min(i + 1, K.length - 1)], k = b === a ? 0 : eio(seg(l, a[0], b[0]));
+  return { x: lerp(a[1], b[1], k), y: lerp(a[2], b[2], k), z: lerp(a[3], b[3], k), r: lerp(a[4] || 0, b[4] || 0, k) };
+}
+function withCam(c, fn) { x.save(); x.translate(W / 2, H / 2); x.rotate(c.r * Math.PI / 180); x.scale(c.z, c.z); x.translate(-c.x, -c.y); fn(); x.restore(); }
+
+// ── captions ──
+function subs(t) { const s = FILM.subs.find(q => t >= q.t0 && t < q.t1); if (!s) return;
+  x.save(); x.shadowColor = 'rgba(0,0,0,1)'; x.shadowBlur = 14; txt(s.text, W / 2, 1022, { s: 47, w: 500, al: 'center' }); txt(s.text, W / 2, 1022, { s: 47, w: 500, al: 'center' }); x.restore(); }
+
+// ── overlay items ──
+function items(t, s, list) {
+  for (const it of list || []) {
+    const a0 = AT(s, it.at), k = seg(t, a0, a0 + (it.dur || .5)); if (t < a0) continue;
+    switch (it.k) {
+      case 'drop': drop(it.text, it.x, it.y, t, a0, { s: it.s || 80, al: it.al || 'left', c: it.c, sh: 'rgba(0,0,0,.9)', id: it.id || 'dr', ls: it.ls }); break;
+      case 'stamp': stamp(it.text, it.x, it.y, t, a0, { s: it.s || 90, rot: it.rot ?? -3, seed: it.seed || 1, id: it.id || 'st' }); break;
+      case 'txt': txt(it.text, it.x, it.y, { s: it.s || 40, w: it.w || 500, it: it.it, f: it.f, c: it.c || C.cream, al: it.al, a: k, ls: it.ls, sh: 'rgba(0,0,0,.9)', id: it.id || 'tx' }); break;
+      case 'count': { const v = lerp(it.from || 0, it.to, eo(seg(t, a0, a0 + (it.dur || 1.6))));
+        txt((it.pre || '') + num(v, it.d || 0) + (it.post || ''), it.x, it.y, { s: it.s || 140, f: 'Adv', c: it.c || C.brass, al: it.al || 'center', sh: 'rgba(0,0,0,.95)', sb: 18, id: it.id || 'ct' });
+        if (it.label) txt(it.label, it.x, it.y + 58, { s: 30, f: 'Adv', ls: 3, al: it.al || 'center', a: seg(t, a0 + .3, a0 + .7), sh: 'rgba(0,0,0,.95)', id: (it.id || 'ct') + 'l' }); break; }
+      case 'cap': capPill(it.text, it.x, it.y, k); break;
+      case 'tag': hangTag(it.x, it.y, it.r || 70, it.text, t, a0, {}); break;
+    }
+  }
+}
+
+// ── picture scenes ──
+function sHero(t, s) {   // one big picture with a slow push (hi-res Commons pictures)
+  const a = s.box || [180, 60, 1560, 860], k = LK(t, s), z = lerp(s.z?.[0] ?? 1, s.z?.[1] ?? 1.06, eio(k));
+  cover(IM[s.img], a[0], a[1], a[2], a[3], { z, fx: s.fx, fy: s.fy, grade: s.grade || 'm' }); if (s.darken) shade(a[0], a[1], a[2], a[3], .8 * eio(k)); flashBox(flashK(t, s), a[0], a[1], a[2], a[3]);
+  x.strokeStyle = C.line; x.lineWidth = 1; x.strokeRect(a[0] + .5, a[1] + .5, a[2] - 1, a[3] - 1);
+  if (s.cap) capPill(s.cap, a[0] + 22, s.capTop ? a[1] + 110 : a[1] + a[3] - 22, seg(t, s.t0 + .3, s.t0 + .8));
+  srcTag(s.tag, a[0], a[1] - 16, 1, 'tg'); items(t, s, s.items);
+}
+function print_(n, X, Y, w, h, t, a0, o = {}) {   // a mounted archive print (bone border, brass corners)
+  const k = seg(t, a0, a0 + .35); if (k <= 0) return; x.save(); x.globalAlpha *= k; x.translate(0, (1 - eo(k)) * 30);
+  x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 40; x.fillStyle = '#e9e1cf'; x.fillRect(X - 16, Y - 16, w + 32, h + 32); x.shadowBlur = 0;
+  cover(IM[n], X, Y, w, h, { grade: o.grade || 'b', z: o.z || 1, fx: o.fx, fy: o.fy }); flashBox(1 - seg(t, a0, a0 + .12), X, Y, w, h);
+  x.fillStyle = C.tagb; for (const [cx, cy] of [[X - 16, Y - 16], [X + w + 16, Y - 16], [X - 16, Y + h + 16], [X + w + 16, Y + h + 16]]) { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + (cx < X ? 34 : -34), cy); x.lineTo(cx, cy + (cy < Y ? 34 : -34)); x.closePath(); x.fill(); }
+  x.restore();
+}
+function fitBox(n, maxW, maxH) { const s = SIZES[n] || [4, 3], r = s[0] / s[1]; let w = maxW, h = w / r; if (h > maxH) { h = maxH; w = h * r; } return [w, h]; }
+function sPrint(t, s) {   // a small archive photo: the dark blurred enlargement fills the frame, the print sits on it, slow push
+  const b = blurOf(s.img); if (b) { x.save(); x.filter = 'blur(6px) brightness(.42)'; x.drawImage(b, -40, -30, W + 80, H + 60); x.filter = 'none'; x.restore(); shade(0, 0, W, H, .25); }
+  const [w, h] = fitBox(s.img, s.maxW || 1300, s.maxH || 790), z = lerp(1, s.z1 ?? 1.05, eio(LK(t, s)));
+  x.save(); x.translate(W / 2 + (s.dx || 0), 470); x.scale(z, z); print_(s.img, -w / 2, -h / 2, w, h, t, s.t0, { fx: s.fx, fy: s.fy, grade: s.grade }); x.restore();
+  if (s.cap) capPill(s.cap, W / 2 + (s.dx || 0) - w / 2 * z - 10, 470 + h / 2 * z + 8 + 64, seg(t, s.t0 + .4, s.t0 + .9));
+  srcTag(s.tag, 60, 58, .9, 'tg'); items(t, s, s.items);
+}
+function sPair(t, s) {   // two prints, the second arrives later
+  const b = blurOf(s.L.img); if (b) { x.save(); x.filter = 'blur(6px) brightness(.35)'; x.drawImage(b, -40, -30, W + 80, H + 60); x.filter = 'none'; x.restore(); }
+  for (const [p, a0, cx] of [[s.L, s.t0, 500], [s.R, AT(s, s.R.at), 1420]]) {
+    const [w, h] = fitBox(p.img, p.maxW || 760, p.maxH || 680); print_(p.img, cx - w / 2 + (p.dx || 0), 470 - h / 2, w, h, t, a0, { fx: p.fx, fy: p.fy, grade: p.grade });
+    if (p.cap && t > a0 + .4) capPill(p.cap, cx - w / 2 + (p.dx || 0) - 10, 470 + h / 2 + 76, seg(t, a0 + .4, a0 + .9));
+  }
+  srcTag(s.tag, 60, 58, .9, 'tg'); items(t, s, s.items);
+}
+function sWall(t, s) {   // prints hung on nails by brass tags, one after another
+  const l = t - s.t0, cam = camAt(s, t);
+  withCam(cam, () => s.photos.forEach((p, i) => { const a0 = AT(s, p.at) - s.t0, k = seg(l, a0, a0 + .35); if (k <= 0) return;
+    const [w, h] = fitBox(p.img, p.w, p.h);
+    x.save(); x.translate(p.x, p.y + (1 - eo(k)) * 40); x.rotate((p.r || 0) * Math.PI / 180); x.globalAlpha = k;
+    x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 24; x.fillStyle = '#e9e1cf'; x.fillRect(-w / 2 - 14, -h / 2 - 14, w + 28, h + 64); x.shadowBlur = 0;
+    cover(IM[p.img], -w / 2, -h / 2, w, h, { grade: p.grade || 'b', still: 1, fx: p.fx, fy: p.fy });
+    const f = 1 - seg(l, a0, a0 + .12); if (f > 0) { x.globalAlpha = f * .8; x.fillStyle = '#fff'; x.fillRect(-w / 2, -h / 2, w, h); x.globalAlpha = k; }
+    if (p.cap) txt(p.cap, -w / 2, h / 2 + 38, { s: 18, f: 'Adv', ls: 2, c: C.ink2 });
+    x.restore(); hangTag(p.x, p.y - h / 2 - 40, 22, '', t, s.t0 + a0, { sw: 5 }); }));
+  srcTag(s.tag, 60, 58, .85); items(t, s, s.items);
+}
+function sType(t, s) {   // big Adventor type on the ground with an optional dim picture behind
+  if (s.img) { cover(IM[s.img], 0, 0, W, H, { z: lerp(1.08, 1.16, LK(t, s)), fx: s.fx, fy: s.fy, grade: s.grade || 'b' }); shade(0, 0, W, H, s.dim ?? .8); }
+  const n = s.lines.length, y0 = 540 - (n - 1) * 70, b0 = AT(s, s.at ?? .1);
+  s.lines.forEach((ln, i) => drop(ln, W / 2, y0 + i * 140, t, b0 + i * (s.step ?? .5), { s: s.s || 100, al: 'center', ls: 4, id: 'ty' + i, c: i === s.hl ? C.brass : C.cream }));
+  srcTag(s.tag, 60, 58, .8); items(t, s, s.items);
+}
+function quoteCard(c, X, Y, w, k, t) {
+  const lines = c.q, fs = c.fs || 50, lh = fs * 1.32, h = 120 + lines.length * lh + (c.who ? 140 : 60);
+  x.save(); x.globalAlpha *= clamp(k * 1.5); x.translate(0, (1 - eo(k)) * 24);
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; paperCard(X, Y, w, h, t); x.shadowBlur = 0;
+  lines.forEach((ln, i) => txt(ln, X + 56, Y + 120 + i * lh, { s: fs, it: 1, c: C.ink, id: 'q' + i }));
+  if (c.who) { const yy = Y + 120 + lines.length * lh; x.fillStyle = C.tagb; x.beginPath(); x.arc(X + 66, yy + 2, 10, 0, 7); x.fill();
+    txt(c.who, X + 90, yy + 12, { s: 28, w: 700, c: C.ink, id: 'qw' }); if (c.role) txt(c.role, X + 56, yy + 56, { s: 17, f: 'Mono', w: 600, ls: 1, c: C.ink2 });
+    if (c.src) txt(c.src.toUpperCase(), X + 56, yy + 84, { s: 15, f: 'Mono', w: 600, ls: 1, c: C.ink2 }); }
+  x.restore();
+}
+function sCard(t, s) {
+  const l = t - s.t0; if (s.img) { cover(IM[s.img], 0, 0, W, H, { z: lerp(1.06, 1.12, LK(t, s)), grade: 'b', fx: s.fx, fy: s.fy }); shade(0, 0, W, H, .74); }
+  const lines = s.q, fs = 54, lh = 72, w = Math.max(...lines.map(q => measure(q, { s: fs, it: 1 }))) + 170, h = 150 + lines.length * lh + 150, X = (W - w) / 2, Y = (H - h) / 2 - 30;
+  quoteCard({ q: lines, fs, who: s.who, role: s.role, src: s.src }, X, Y, w, seg(l, .2, .9), t);
+}
+
+// ── this episode's motion graphics: Ford Geelong, "eleven days, counted down" ──
+// A split-flap countdown (the chapter cards flip it down: 11 → 10 → 8 → 7 → 5 → 3 → 0; a small chip carries it through each chapter),
+// a bundy time card punched with the chapter's year, brushed steel instead of Wittenoom's iron. The placard's words typed on a plate,
+// Port Phillip maps (Corio Bay; Geelong → Broadmeadows), the letter → a coupe-utility blueprint, prefab houses landing across the road,
+// a clock-card rack counting the workforce, the engine that stays when the car leaves, the 2013 cost bars and closures ledger,
+// the screen on the last day, and the site sign that flips from FORD to what came next.
+const FLAPC = { bg: '#1c1b19', bg2: '#262420', edge: '#0b0a09' };
+function flap(X, Y, w, h, ch, prev, k, o = {}) {   // one split-flap cell; flips prev → ch as k goes 0 → 1
+  const fs = o.fs || h * .78, col = o.c || C.brass;
+  const face = (c, half) => { x.save(); x.beginPath(); half === 't' ? x.rect(X, Y, w, h / 2) : x.rect(X, Y + h / 2, w, h / 2); x.clip();
+    const g = x.createLinearGradient(0, Y, 0, Y + h); g.addColorStop(0, FLAPC.bg2); g.addColorStop(.5, FLAPC.bg); g.addColorStop(1, FLAPC.bg2); x.fillStyle = g; x.fillRect(X, Y, w, h);
+    x.font = `700 ${fs}px Adv`; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; if (c && c !== ' ') x.fillText(c, X + w / 2, Y + h / 2 + fs * .05); x.restore(); };
+  x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 18; x.fillStyle = FLAPC.edge; x.fillRect(X - 3, Y - 3, w + 6, h + 6); x.restore();
+  if (k >= 1 || prev == null || prev === ch) { face(ch, 't'); face(ch, 'b'); }
+  else if (k < .5) {   // the old top folds down over the new top
+    face(ch, 't'); face(prev, 'b'); const s = 1 - k * 2; x.save(); x.translate(0, Y + h / 2); x.scale(1, s); x.translate(0, -(Y + h / 2)); face(prev, 't');
+    x.globalAlpha = (1 - s) * .5; x.fillStyle = '#000'; x.fillRect(X, Y, w, h / 2); x.restore();
+  } else {   // the new bottom swings down over the old bottom
+    face(ch, 't'); face(prev, 'b'); const s = (k - .5) * 2; x.save(); x.translate(0, Y + h / 2); x.scale(1, s); x.translate(0, -(Y + h / 2)); face(ch, 'b');
+    x.globalAlpha = (1 - s) * .5; x.fillStyle = '#000'; x.fillRect(X, Y + h / 2, w, h / 2); x.restore();
+  }
+  hair(X, Y + h / 2, X + w, Y + h / 2, 'rgba(0,0,0,.9)', Math.max(2, h * .02));
+  for (const yy of [Y + h / 2 - h * .06, Y + h / 2 + h * .06]) { x.fillStyle = '#3a372f'; x.fillRect(X - 5, yy - 2, 5, 4); x.fillRect(X + w, yy - 2, 5, 4); }
+}
+function flapRow(X, Y, cw, h, str, prevStr, t, t0, o = {}) {   // a row of cells, each flipping a little after the one before (several flips per cell)
+  const n = Math.max(str.length, (prevStr || '').length), gap = o.gap ?? cw * .08, AL = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  for (let i = 0; i < n; i++) {
+    const a = (prevStr || '').padEnd(n)[i], b = str.padEnd(n)[i], X0 = X + i * (cw + gap), st = t0 + i * (o.st ?? .06);
+    if (a === b || prevStr == null) { flap(X0, Y, cw, h, b, null, 1, o); continue; }
+    const ia = Math.max(0, AL.indexOf(a)), ib = Math.max(0, AL.indexOf(b)), steps = Math.min(4, ((ib - ia) + AL.length) % AL.length || 1), dur = o.fd ?? .16;
+    const l = t - st; if (l <= 0) { flap(X0, Y, cw, h, a, null, 1, o); continue; }
+    const j = Math.min(steps, Math.floor(l / dur)), k = (l - j * dur) / dur;
+    const seq = [a]; for (let q = 1; q < steps; q++) seq.push(AL[(ia + Math.round(q * (((ib - ia) + AL.length) % AL.length) / steps)) % AL.length]); seq.push(b);
+    if (j >= steps) flap(X0, Y, cw, h, b, null, 1, o); else flap(X0, Y, cw, h, seq[j + 1], seq[j], k, o);
+  }
+  return n * (cw + gap) - gap;
+}
+function steel(seed = 3) {   // brushed sheet steel, dark
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#26272a'); g.addColorStop(.5, '#1d1e20'); g.addColorStop(1, '#151514'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const R = rnd(seed); x.save(); x.globalAlpha = .07; for (let i = 0; i < 700; i++) { const y = R() * H, x0 = R() * W, L = 80 + R() * 600; hair(x0, y, x0 + L, y, R() < .5 ? '#fff' : '#000', .8); } x.restore();
+  const v = x.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1150); v.addColorStop(0, 'rgba(20,19,17,0)'); v.addColorStop(1, 'rgba(20,19,17,.8)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  for (const [a, b] of [[60, 60], [W - 60, 60], [60, H - 60], [W - 60, H - 60]]) nailAt(a, b, 9, .8);
+}
+function timeCard(X, Y, w, h, k, rot, t) {   // a bundy clock card: printed rules, a punched row of holes
+  x.save(); x.translate(X + w / 2, Y + h / 2 + (1 - eo(k)) * 240); x.rotate(rot * Math.PI / 180); x.globalAlpha *= clamp(k * 2);
+  x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 36; x.shadowOffsetY = 10; x.fillStyle = '#e6dcc3'; x.fillRect(-w / 2, -h / 2, w, h); x.shadowBlur = 0; x.shadowOffsetY = 0;
+  x.save(); x.globalAlpha *= .12; x.globalCompositeOperation = 'multiply'; x.fillStyle = GRAIN[3]; x.fillRect(-w / 2, -h / 2, w, h); x.restore();
+  x.fillStyle = '#b9a98a'; x.fillRect(-w / 2, -h / 2, w, 54);
+  txt('FORD MOTOR COMPANY OF AUSTRALIA · GEELONG', -w / 2 + 26, -h / 2 + 36, { s: 19, f: 'Mono', w: 600, ls: 2, c: C.ink });
+  for (let i = 0; i < 6; i++) hair(-w / 2 + 20, -h / 2 + 96 + i * ((h - 120) / 6), w / 2 - 20, -h / 2 + 96 + i * ((h - 120) / 6), 'rgba(90,70,40,.35)', 1.2);
+  hair(-w / 2 + 150, -h / 2 + 60, -w / 2 + 150, h / 2 - 16, 'rgba(90,70,40,.35)', 1.2);
+  txt('IN', -w / 2 + 40, -h / 2 + 90, { s: 15, f: 'Mono', w: 600, c: C.ink2 }); txt('OUT', -w / 2 + 92, -h / 2 + 90, { s: 15, f: 'Mono', w: 600, c: C.ink2 });
+  x.restore();
+}
+const RAIL = ['BEFORE', '11', '10', '8', '7', '5', '3', '0', 'NOW'];
+function sTag(t, s) {   // chapter card: the countdown flips down on the left; a time card is punched with the year on the right
+  const l = t - s.t0; steel(s.idx + 5);
+  const days = s.days, prev = s.prevDays;
+  if (days != null) {
+    const str = String(days).padStart(2, ' '), pv = prev == null ? null : String(prev).padStart(2, ' ');
+    flapRow(250, 210, 190, 270, str, pv, t, s.t0 + .35, { st: .12, fd: .13 });
+    drop(s.label, 250 + 200 - 6, 580, t, s.t0 + .9, { s: 58, al: 'center', ls: 8, c: C.cream, id: 'dl', sh: 'rgba(0,0,0,.9)' });
+    if (s.date) txt(s.date, 450, 636, { s: 24, f: 'Mono', w: 600, ls: 4, c: C.dim, al: 'center', a: seg(l, 1.2, 1.6), id: 'dd' });
+  } else {
+    flapRow(170, 250, 96, 150, s.label, null, t, s.t0, {});
+  }
+  const k = seg(l, .5, 1.0), cx = 1050, cy = 170, cw = 680, chh = 420; timeCard(cx, cy, cw, chh, k, -2.5, t);
+  if (k >= 1) stamp(s.year, cx + cw / 2 + 30, cy + chh / 2 + 40, t, s.t0 + 1.05, { s: s.year.length > 4 ? 110 : 150, rot: -6, c: '#7a2c1e', seed: s.idx + 2, id: 'yr' });
+  drop(s.title.toUpperCase(), cx + cw / 2, 700, t, s.t0 + 1.3, { s: 54, al: 'center', ls: 6, id: 'ct', sh: 'rgba(0,0,0,.9)' });
+  const x0 = 384, dx = 144, y = 850; hair(x0 - 70, y + 34, x0 + dx * 8 + 70, y + 34, 'rgba(0,0,0,.55)', 4);
+  RAIL.forEach((lab, i) => { const X = x0 + i * dx, past = i < s.idx, cur = i === s.idx, kk = cur ? seg(l, 1.6, 2.0) : 1, w = lab.length > 2 ? 110 : 64;
+    if (!past && !cur) { x.save(); x.strokeStyle = 'rgba(238,231,216,.18)'; x.setLineDash([4, 5]); x.strokeRect(X - w / 2, y - 16, w, 50); x.restore(); return; }
+    x.save(); x.globalAlpha = kk * (past ? .55 : 1); x.fillStyle = cur ? FLAPC.bg : '#2c2a26'; x.fillRect(X - w / 2, y - 16 - (1 - eo(kk)) * 16, w, 50); x.restore();
+    txt(lab, X, y + 20, { s: lab.length > 2 ? 22 : 30, f: 'Adv', c: cur ? C.brass : C.dim, al: 'center', a: kk * (past ? .7 : 1) }); });
+  txt('DAYS LEFT, 26 SEPTEMBER → 7 OCTOBER 2016', x0 + dx * 4, y + 86, { s: 15, f: 'Mono', w: 600, ls: 3, c: C.faint, al: 'center', a: seg(l, 1.8, 2.2) });
+}
+function chip(t, s) {   // the countdown chip, top right, for the whole chapter
+  if (!s.chip) return; const [d, lab] = s.chip, a = s.chipIn ? seg(t, s.t0 + .4, s.t0 + .9) : 1; if (a <= 0) return;
+  x.save(); x.globalAlpha *= a; const X = 1530, Y = 40;
+  x.fillStyle = 'rgba(14,13,12,.82)'; x.fillRect(X - 14, Y - 10, 360, 84);
+  if (d === '') txt(lab, X + 2, Y + 44, { s: 24, f: 'Adv', ls: 4, c: C.brass });
+  else { flapRow(X, Y, 40, 62, String(d).padStart(2, ' '), null, t, 0, { fs: 48 }); txt(lab, X + 104, Y + 28, { s: 20, f: 'Adv', ls: 3, c: C.cream }); txt(s.chipDate || '', X + 104, Y + 56, { s: 15, f: 'Mono', w: 600, ls: 2, c: C.dim }); }
+  x.restore();
+}
+function sPlacard(t, s) {   // the placard's words typed on a plate over a dim engine-line photo (Ford's own photo of the placard is not shown)
+  const l = t - s.t0; cover(IM[s.img], 0, 0, W, H, { z: lerp(1.06, 1.14, LK(t, s)), grade: 'b' }); shade(0, 0, W, H, .72);
+  const w = 1240, h = 420, X = (W - w) / 2, Y = 250, k = seg(l, .1, .5);
+  x.save(); x.globalAlpha *= k; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 40; const g = x.createLinearGradient(0, Y, 0, Y + h); g.addColorStop(0, '#1f3550'); g.addColorStop(1, '#172840');
+  x.fillStyle = g; x.fillRect(X, Y, w, h); x.shadowBlur = 0; x.strokeStyle = 'rgba(238,231,216,.5)'; x.lineWidth = 3; x.strokeRect(X + 16, Y + 16, w - 32, h - 32);
+  for (const [a, b] of [[X + 34, Y + 34], [X + w - 34, Y + 34], [X + 34, Y + h - 34], [X + w - 34, Y + h - 34]]) nailAt(a, b, 7); x.restore();
+  const L = s.q, per = .07; let i0 = .7;
+  L.forEach((ln, j) => { const n = Math.floor(clamp((l - i0) / per, 0, ln.length)); if (n > 0) txt(ln.slice(0, n), W / 2, Y + 170 + j * 130, { s: j ? 54 : 84, f: 'Adv', ls: j ? 6 : 4, c: C.cream, al: 'center', id: 'pl' + j }); i0 += ln.length * per + .4; });
+  txt('THE PLACARD\'S WORDS, SET IN OUR TYPE', W / 2, Y + h + 70, { s: 20, f: 'Mono', w: 600, ls: 3, c: C.dim, al: 'center', a: seg(l, 2.5, 3) });
+  txt((s.src || '').toUpperCase(), W / 2, Y + h + 104, { s: 17, f: 'Mono', w: 600, ls: 2, c: C.faint, al: 'center', a: seg(l, 2.7, 3.2) });
+}
+// ── maps: Port Phillip (Natural Earth 10 m) ──
+function proj(v) { return ([lo, la]) => [lerp(v[4], v[6], (lo - v[0]) / (v[2] - v[0])), lerp(v[7], v[5], (la - v[1]) / (v[3] - v[1]))]; }
+function landPath(rings, P) { x.beginPath(); for (const r of rings) { r.forEach((p, i) => { const [a, b] = P(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); } }
+function pathLen(Q) { let L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); return L; }
+function partial(Q, L, k) { const tot = L[L.length - 1] * k; x.beginPath(); x.moveTo(Q[0][0], Q[0][1]); for (let i = 1; i < Q.length; i++) { if (L[i] <= tot) x.lineTo(Q[i][0], Q[i][1]); else { const u = (tot - L[i - 1]) / (L[i] - L[i - 1]); const p = [lerp(Q[i - 1][0], Q[i][0], u), lerp(Q[i - 1][1], Q[i][1], u)]; x.lineTo(p[0], p[1]); return p; } } return Q[Q.length - 1]; }
+function dot(a, b, k, hl, nm, o = {}) { if (k <= 0) return; x.save(); x.globalAlpha = k; x.fillStyle = hl ? C.brass : C.cream; x.beginPath(); x.arc(a, b, hl ? 11 : 7, 0, 7); x.fill(); x.restore();
+  if (nm) txt(nm, a + (o.left ? -20 : 20), b + (o.dy || 9), { s: hl ? 30 : 24, f: 'Adv', ls: 3, c: hl ? C.brass : C.cream, al: o.left ? 'right' : 'left', a: k, sh: 'rgba(0,0,0,.9)', id: 'pl_' + nm }); }
+const PL = { geelong: [144.36, -38.148, 'GEELONG'], norlane: [144.352, -38.092, 'NORLANE · THE FORD PLANT'], melb: [144.963, -37.814, 'MELBOURNE'],
+  broad: [144.918, -37.68, 'BROADMEADOWS'], youyangs: [144.43, -37.945, 'YOU YANGS'], ptherny: [144.42, -38.13, 'POINT HENRY'] };
+function sMap(t, s) {
+  const l = t - s.t0, v = [143.95, -38.23, 145.3, -37.63, 0, 0, 1920, 1080], P = proj(v), z = lerp(s.z0 ?? 1, s.z1 ?? 1.04, eio(LK(t, s)));
+  x.fillStyle = '#0c1013'; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(W / 2, H / 2); x.scale(z, z); x.translate(-W / 2, -H / 2);
+  x.fillStyle = '#2f2a22'; landPath(MAP.local, P); x.fill(); x.strokeStyle = '#4a4236'; x.lineWidth = 2; x.stroke();
+  txt('PORT PHILLIP', ...P([144.83, -38.1]), { s: 26, f: 'Adv', ls: 10, c: C.faint, al: 'center' });
+  txt('CORIO BAY', ...P([144.52, -38.035]), { s: 20, f: 'Adv', ls: 6, c: C.faint, al: 'center', a: seg(l, .3, .8) });
+  if (s.mode === 'bay') {
+    if (s.wad != null) { const kk = seg(l, AT(s, s.wad) - s.t0, AT(s, s.wad) - s.t0 + 1.2); txt('WADAWURRUNG COUNTRY', ...P([144.42, -37.8]), { s: 50, f: 'Adv', ls: 12, c: C.brass, al: 'center', a: kk, sh: 'rgba(0,0,0,.9)', id: 'wad' }); }
+    dot(...P(PL.geelong), seg(l, .5, .9), 0, 'DJILANG · GEELONG', { left: 1 }); dot(...P(PL.youyangs), seg(l, AT(s, s.yy ?? 3) - s.t0, AT(s, s.yy ?? 3) - s.t0 + .5), 0, 'YOU YANGS', { left: 1 });
+  } else {
+    const g = P(PL.norlane), b = P(PL.broad), kk = eio(seg(l, AT(s, s.on ?? .6) - s.t0, AT(s, s.on ?? .6) - s.t0 + 1.8));
+    dot(...g, seg(l, .3, .7), 1, s.mode === 'route' ? 'GEELONG · ENGINES' : 'NORLANE · THE FORD PLANT', { left: 1 });
+    if (s.mode === 'route') {
+      const Q = [g, P([144.55, -37.95]), P([144.75, -37.8]), b], LQ = pathLen(Q);
+      x.save(); x.strokeStyle = C.brass; x.lineWidth = 4; x.setLineDash([12, 9]); const pp = partial(Q, LQ, kk); x.stroke(); x.restore();
+      if (kk > 0 && kk < 1) { x.save(); x.fillStyle = C.brass; x.beginPath(); x.arc(pp[0], pp[1], 9, 0, 7); x.fill(); x.restore(); }
+      dot(...b, seg(kk, .9, 1), 1, s.bLab || 'BROADMEADOWS · CARS', {}); dot(...P(PL.melb), seg(l, .8, 1.2), 0, 'MELBOURNE', { dy: 30 });
+      txt(s.dist || 'ABOUT AN HOUR BY ROAD', ...P([144.62, -37.83]).map((q, i) => q + (i ? -26 : -10)), { s: 24, f: 'Adv', ls: 4, c: C.cream, al: 'right', a: seg(kk, .6, 1), sh: 'rgba(0,0,0,.9)', id: 'dist' });
+    } else { dot(...P(PL.geelong), seg(l, .6, 1), 0, 'GEELONG', { left: 1 }); }
+  }
+  x.restore(); srcTag('MAP: NATURAL EARTH (PUBLIC DOMAIN)' + (s.mode === 'route' ? ' · ROUTE ILLUSTRATIVE' : ''), 80, 1040, .7); items(t, s, s.items);
+}
+// ── 1932: the letter and the blueprint ──
+const UTE = [[40, 290], [40, 232], [72, 200], [330, 178], [388, 96], [520, 88], [560, 118], [560, 200], [960, 200], [960, 300], [846, 300], [840, 270], [812, 238], [760, 226], [708, 238], [680, 270], [674, 300], [306, 300], [300, 270], [272, 238], [220, 226], [168, 238], [140, 270], [134, 300], [40, 300]];
+function sLetter(t, s) {
+  const l = t - s.t0, bp = AT(s, s.bp ?? 99) - s.t0, kb = eio(seg(l, bp, bp + 1.0)); ground();
+  // the letter: paper, ruled lines, a hand that is only marks (the real letter is lost)
+  const lx = lerp(W / 2 - 330, 140, kb), ly = 140, lw = 660, lh = 800, kl = seg(l, .1, .6);
+  x.save(); x.globalAlpha = kl; x.translate(lx + lw / 2, ly + lh / 2); x.rotate(lerp(-1.5, -4, kb) * Math.PI / 180); x.scale(lerp(1, .82, kb), lerp(1, .82, kb)); x.translate(-lw / 2, -lh / 2);
+  x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 40; paperCard(0, 0, lw, lh, t); x.shadowBlur = 0;
+  for (let i = 0; i < 16; i++) hair(60, 150 + i * 40, lw - 50, 150 + i * 40, 'rgba(120,140,170,.35)', 1.2);
+  const R = rnd(11), nW = Math.floor(clamp((l - .5) / 3.2) * 14 * 9); let c = 0; x.strokeStyle = 'rgba(42,33,24,.75)'; x.lineWidth = 2.2; x.lineCap = 'round';
+  for (let r = 0; r < 14 && c < nW; r++) { let px = 70 + (r === 0 ? 0 : R() * 20); const py = 142 + r * 40;
+    for (let w = 0; w < 9 && c < nW; w++, c++) { const wl = 26 + R() * 46; if (px + wl > lw - 60) break; x.beginPath(); x.moveTo(px, py); for (let q = 0; q <= 8; q++) x.lineTo(px + wl * q / 8, py - 4 - Math.abs(Math.sin(q * 1.9 + w + r)) * 9 * R()); x.stroke(); px += wl + 12 + R() * 10; } }
+  x.restore();
+  txt('HER LETTER HAS NOT SURVIVED · ILLUSTRATION', lx + lw / 2 * lerp(1, .82, kb), ly + lh + 50, { s: 18, f: 'Mono', w: 600, ls: 2, c: C.dim, al: 'center', a: kl * (1 - kb * .3) });
+  // the blueprint
+  if (kb > 0) {
+    const bx = 760, by = 190, bw = 1060, bh = 640; x.save(); x.globalAlpha = kb; x.fillStyle = '#16283f'; x.fillRect(bx, by, bw, bh);
+    x.globalAlpha = kb * .25; for (let gx = bx; gx <= bx + bw; gx += 40) hair(gx, by, gx, by + bh, '#9fb8d6', 1); for (let gy = by; gy <= by + bh; gy += 40) hair(bx, gy, bx + bw, gy, '#9fb8d6', 1);
+    x.globalAlpha = kb; x.strokeStyle = 'rgba(220,232,245,.8)'; x.lineWidth = 2; x.strokeRect(bx + 14, by + 14, bw - 28, bh - 28); x.restore();
+    const sc = .95, ox = bx + 50, oy = by + 120, Q = UTE.map(([a, b]) => [ox + a * sc, oy + b * sc]), kd = eio(seg(l, bp + .8, bp + 4.2));
+    x.save(); x.strokeStyle = '#e8f0fa'; x.lineWidth = 3.5; x.lineJoin = 'round'; partial(Q, pathLen(Q), kd); x.stroke();
+    for (const [wx, wy] of [[220, 300], [760, 300]]) { x.beginPath(); x.arc(ox + wx * sc, oy + wy * sc, 62 * sc, -Math.PI / 2, -Math.PI / 2 + 6.283 * seg(kd, .5, 1)); x.stroke(); x.beginPath(); x.arc(ox + wx * sc, oy + wy * sc, 18 * sc, 0, 6.283 * seg(kd, .7, 1)); x.stroke(); }
+    hair(ox + 395 * sc, oy + 100 * sc, ox + 395 * sc, oy + 176 * sc, 'rgba(232,240,250,' + seg(kd, .6, 1) * .8 + ')', 2.5);
+    x.restore();
+    const ka = seg(l, bp + 3.2, bp + 3.8); x.save(); x.globalAlpha = ka; x.setLineDash([8, 6]); x.strokeStyle = C.brass; x.lineWidth = 2;
+    x.strokeRect(ox + 30 * sc, oy + 70 * sc, 540 * sc, 250 * sc); x.strokeRect(ox + 566 * sc, oy + 180 * sc, 404 * sc, 140 * sc); x.restore();
+    txt('A CAR FOR SUNDAY', ox + 300 * sc, oy + 40 * sc, { s: 30, f: 'Adv', ls: 4, c: C.brass, al: 'center', a: ka, id: 'bs' });
+    txt('A TRUCK FOR MONDAY', ox + 770 * sc, oy + 150 * sc, { s: 30, f: 'Adv', ls: 4, c: C.brass, al: 'center', a: seg(l, bp + 3.6, bp + 4.1), id: 'bm' });
+    txt('COUPE UTILITY · GEELONG · 1934', bx + 40, by + bh - 40, { s: 22, f: 'Mono', w: 600, ls: 3, c: '#cfe0f2', a: seg(l, bp + 4, bp + 4.5) });
+    txt('DRAWING: ILLUSTRATIVE', bx + bw - 40, by + bh - 40, { s: 16, f: 'Mono', w: 600, ls: 2, c: '#8fa6c2', al: 'right', a: seg(l, bp + 4, bp + 4.5) });
+  }
+  items(t, s, s.items);
+}
+// ── 1947: the houses across the road ──
+function house(X, Y, sz, a) { x.save(); x.globalAlpha *= a; x.fillStyle = C.cream; x.beginPath(); x.moveTo(X - sz / 2, Y); x.lineTo(X - sz / 2, Y - sz * .55); x.lineTo(X, Y - sz); x.lineTo(X + sz / 2, Y - sz * .55); x.lineTo(X + sz / 2, Y); x.closePath(); x.fill();
+  x.fillStyle = C.bg; x.fillRect(X - sz * .1, Y - sz * .32, sz * .2, sz * .32); x.restore(); }
+function factory(X, Y, w, h, a) { x.save(); x.globalAlpha *= a; x.fillStyle = '#3a3630'; x.fillRect(X, Y, w, h); x.fillStyle = '#4b463e'; const n = 7, tw = w / n;
+  for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(X + i * tw, Y); x.lineTo(X + i * tw + tw * .75, Y - 46); x.lineTo(X + (i + 1) * tw, Y); x.closePath(); x.fill(); }
+  x.fillStyle = '#8a4a32'; x.fillRect(X, Y + h - 70, w, 70); x.restore(); }
+function sHouses(t, s) {
+  const l = t - s.t0; steel(21); shade(0, 0, W, H, .3);
+  factory(150, 380, 520, 420, seg(l, .1, .6)); txt('FORD · GEELONG', 410, 870, { s: 34, f: 'Adv', ls: 6, c: C.cream, al: 'center', a: seg(l, .3, .8), id: 'fg' });
+  const kr = seg(l, .5, 1.1); x.save(); x.globalAlpha = kr; x.fillStyle = '#0d0d0c'; x.fillRect(760, 120, 130, 820);
+  x.setLineDash([30, 26]); x.strokeStyle = 'rgba(227,182,83,.7)'; x.lineWidth = 4; x.beginPath(); x.moveTo(825, 120); x.lineTo(825, 940); x.stroke(); x.restore();
+  txt('THE ROAD', 825, 100, { s: 22, f: 'Adv', ls: 6, c: C.dim, al: 'center', a: kr });
+  const cols = 12, rows = 10, gx = 980, gy = 200, sp = 70, k0 = AT(s, s.hs ?? .9) - s.t0;
+  for (let i = 0; i < cols * rows; i++) { const c = i % cols, r = Math.floor(i / cols), a0 = k0 + (i / (cols * rows)) * 3.2, kk = seg(l, a0, a0 + .45); if (kk <= 0) continue;
+    const fromL = (c + r) % 2 === 0, X = gx + c * sp, Y = gy + r * sp + (1 - eo(kk)) * (fromL ? -300 : -300), XX = X + (1 - eo(kk)) * (fromL ? -120 : 220); house(XX, Y, 40, kk); }
+  const nH = Math.round(lerp(0, 1200, eo(seg(l, k0, k0 + 3.4)))); if (l > k0) {
+    txt(num(nH) + (nH >= 1200 ? '+' : ''), 1400, 910, { s: 76, f: 'Adv', c: C.brass, al: 'center', sh: 'rgba(0,0,0,.95)', id: 'hn' });
+    txt('PREFABRICATED HOUSES · FROM HOLLAND AND FRANCE', 1400, 955, { s: 20, f: 'Adv', ls: 3, c: C.cream, al: 'center', a: seg(l, k0 + .4, k0 + .9), id: 'hl' });
+    house(1720, 150, 26, seg(l, k0, k0 + .5)); txt('= 10 HOUSES', 1742, 146, { s: 18, f: 'Mono', w: 600, c: C.dim, a: seg(l, k0, k0 + .5) }); }
+  txt('NORLANE · 1947 →', 1400, 150, { s: 30, f: 'Adv', ls: 6, c: C.cream, al: 'center', a: seg(l, k0 - .3, k0 + .2), id: 'nn' });
+  if (s.fam != null) {   // people walking across the road to the factory, and where the families came from
+    const f0 = AT(s, s.fam) - s.t0, R = rnd(5); for (let i = 0; i < 40; i++) { const st = f0 + R() * 4, sp2 = .16 + R() * .1, ph = ((l - st) * sp2) % 1; if (l < st) continue;
+      const yy = 250 + R() * 620, px = lerp(960, 640, ph); x.save(); x.globalAlpha = .85 * Math.sin(ph * Math.PI); x.fillStyle = i % 3 ? C.cream : C.brass; x.beginPath(); x.arc(px, yy, 6, 0, 7); x.fill(); x.restore(); }
+    ['BRITAIN', 'THE NETHERLANDS', 'ITALY', 'YUGOSLAVIA'].forEach((c, i) => stamp(c, i % 2 ? 560 : 290, i > 1 ? 255 : 165, t, s.t0 + f0 + .4 + i * .45, { s: 28, rot: [-3, 2, -2, 3][i], seed: i + 3, id: 'co' + i }));
+  }
+  srcTag('DIAGRAM: OURS · HOUSE COUNT: VICTORIAN PLACES (NORLANE)', 80, 1040, .7); items(t, s, s.items);
+}
+// ── 1953: the clock-card rack (1 card = 50 workers) ──
+function sClock(t, s) {
+  const l = t - s.t0; steel(31); shade(0, 0, W, H, .25);
+  const cols = 20, rows = 5, cw = 62, ch = 100, gx = (W - cols * (cw + 14)) / 2, gy = 300, n = 100, k0 = .5;
+  x.save(); x.fillStyle = '#2b2925'; x.fillRect(gx - 30, gy - 40, cols * (cw + 14) + 46, rows * (ch + 26) + 50); x.restore();
+  for (let i = 0; i < cols * rows; i++) { const c = i % cols, r = Math.floor(i / cols), X = gx + c * (cw + 14), Y = gy + r * (ch + 26);
+    x.fillStyle = '#151412'; x.fillRect(X - 4, Y + ch * .45, cw + 8, ch * .55);
+    const a0 = k0 + i * .035, kk = seg(l, a0, a0 + .25); if (kk <= 0 || i >= n) continue;
+    x.save(); x.translate(0, -(1 - eo(kk)) * 80); x.globalAlpha = kk; x.fillStyle = '#e6dcc3'; x.fillRect(X, Y, cw, ch); x.fillStyle = '#b9a98a'; x.fillRect(X, Y, cw, 16);
+    for (let q = 0; q < 4; q++) hair(X + 6, Y + 34 + q * 16, X + cw - 6, Y + 34 + q * 16, 'rgba(90,70,40,.35)', 1); x.restore();
+    x.fillStyle = '#151412'; x.fillRect(X - 4, Y + ch * .78, cw + 8, ch * .22); }
+  const v = Math.min(5000, Math.round(clamp((l - k0) / (n * .035 + .25)) * 5000)); if (l > k0) {
+    txt((v >= 5000 ? 'MORE THAN ' : '') + num(v), W / 2, 150, { s: 80, f: 'Adv', c: C.brass, al: 'center', sh: 'rgba(0,0,0,.95)', id: 'wn' });
+    txt('WORKERS AT FORD GEELONG · 1953 · GEELONG\'S BIGGEST EMPLOYER', W / 2, 205, { s: 24, f: 'Adv', ls: 4, c: C.cream, al: 'center', a: seg(l, 1, 1.5), id: 'wl' });
+    txt('1 CARD = 50 WORKERS', W / 2, 245, { s: 17, f: 'Mono', w: 600, ls: 2, c: C.dim, al: 'center', a: seg(l, 1.2, 1.7) }); }
+  srcTag('FIGURE: VICTORIAN HERITAGE DATABASE', 80, 60, .7); items(t, s, s.items);
+}
+// ── 1959: the heart stays ──
+const SEDAN = [[60, 300], [60, 240], [110, 214], [420, 196], [520, 120], [800, 116], [920, 196], [1080, 214], [1120, 250], [1120, 300]];
+function engine(X, Y, sc, a, glow) {   // an inline six, seen from the side: block, head, six bores
+  x.save(); x.globalAlpha *= a; x.translate(X, Y); x.scale(sc, sc);
+  x.fillStyle = '#2d2b27'; x.strokeStyle = glow ? C.brass : C.cream; x.lineWidth = 3 / sc;
+  x.fillRect(-210, -70, 420, 140); x.strokeRect(-210, -70, 420, 140); x.fillRect(-196, -112, 392, 42); x.strokeRect(-196, -112, 392, 42);
+  for (let i = 0; i < 6; i++) { const cx = -175 + i * 70; x.beginPath(); x.arc(cx, -6, 27, 0, 7); x.stroke(); if (glow) { x.save(); x.globalAlpha *= glow * .55; x.fillStyle = C.brass; x.fill(); x.restore(); } }
+  x.beginPath(); x.moveTo(-210, 70); x.lineTo(-170, 110); x.lineTo(170, 110); x.lineTo(210, 70); x.stroke(); x.restore();
+}
+function sHeart(t, s) {
+  const l = t - s.t0; steel(41); shade(0, 0, W, H, .35); const sp = AT(s, s.split ?? 99) - s.t0, ks = eio(seg(l, sp, sp + 2.2));
+  const ox = 300 + ks * 1500, oy = 330; x.save(); x.globalAlpha = seg(l, .1, .6) * (1 - seg(ks, .7, 1)); x.strokeStyle = C.cream; x.lineWidth = 4; x.lineJoin = 'round';
+  x.beginPath(); SEDAN.forEach(([a, b], i) => i ? x.lineTo(ox + a, oy + b) : x.moveTo(ox + a, oy + b)); x.stroke(); hair(ox + 60, oy + 300, ox + 1120, oy + 300, C.cream, 4);
+  for (const wx of [250, 900]) { x.beginPath(); x.arc(ox + wx, oy + 300, 70, 0, 7); x.fillStyle = C.bg; x.fill(); x.stroke(); }
+  txt('THE CAR', ox + 640, oy + 70, { s: 30, f: 'Adv', ls: 6, c: C.cream, al: 'center' }); x.restore();
+  if (ks > .3) txt('→ BROADMEADOWS · 1959', W - 80, 200, { s: 40, f: 'Adv', ls: 4, c: C.cream, al: 'right', a: seg(ks, .3, .7), sh: 'rgba(0,0,0,.9)', id: 'bm' });
+  const eX = lerp(300 + 270, W / 2, ks), eY = lerp(oy + 220, 560, ks), eS = lerp(.42, 1.35, ks), g1 = AT(s, s.v8 ?? 99) - s.t0, g2 = AT(s, s.barra ?? 99) - s.t0;
+  engine(eX, eY, eS, seg(l, .3, .8), seg(l, g2, g2 + 1) * (.6 + .4 * Math.sin(l * 3)));
+  if (ks > .5) txt('THE HEART STAYS IN GEELONG', W / 2, 860, { s: 44, f: 'Adv', ls: 6, c: C.brass, al: 'center', a: seg(ks, .5, .9), sh: 'rgba(0,0,0,.9)', id: 'hs' });
+  if (ks > .5) txt('ENGINES · CAST AND MACHINED AT GEELONG', W / 2, 910, { s: 20, f: 'Mono', w: 600, ls: 3, c: C.dim, al: 'center', a: seg(ks, .7, 1) });
+  if (s.v8 != null) stamp('1970 · V8', 520, 420, t, s.t0 + g1, { s: 54, rot: -4, seed: 2, id: 'v8' });
+  if (s.barra != null) stamp('2002 · BARRA', 1400, 420, t, s.t0 + g2, { s: 64, rot: 3, seed: 4, id: 'ba' });
+  srcTag('DRAWING: ILLUSTRATIVE', 80, 1040, .6); items(t, s, s.items);
+}
+// ── 2013: the cost bars, then the closures ──
+function sCost(t, s) {
+  const l = t - s.t0; steel(51); shade(0, 0, W, H, .3);
+  if (s.mode === 'ends') {
+    txt('WHO STOPPED BUILDING CARS IN AUSTRALIA', W / 2, 200, { s: 36, f: 'Adv', ls: 5, c: C.cream, al: 'center', a: seg(l, .1, .5), id: 'eh' });
+    const R = [['FORD', 'OCTOBER 2016', 0], ['TOYOTA', '3 OCTOBER 2017', AT(s, s.r2 ?? .45) - s.t0], ['HOLDEN', '20 OCTOBER 2017', AT(s, s.r3 ?? .55) - s.t0]];
+    R.forEach(([co, d, a0], i) => { const y = 380 + i * 170, kk = seg(l, a0, a0 + .4); if (kk <= 0) return; x.save(); x.globalAlpha = kk; paperCard(460, y - 80, 1000, 130, t); x.restore();
+      txt(co, 520, y + 14, { s: 64, f: 'Adv', ls: 6, c: C.ink, a: kk, id: 'e' + i }); stamp(d, 1180, y - 14, t, s.t0 + a0 + .3, { s: 44, rot: -3, c: '#7a2c1e', seed: i + 1, id: 'ed' + i }); });
+    srcTag('DATES: FORD, TOYOTA AND HOLDEN ANNOUNCEMENTS, AS REPORTED', 80, 1040, .7); items(t, s, s.items); return;
+  }
+  txt('WHAT IT COST FORD TO BUILD, 2013', W / 2, 190, { s: 36, f: 'Adv', ls: 5, c: C.cream, al: 'center', a: seg(l, .1, .5), id: 'ch' });
+  txt('RELATIVE · FROM FORD\'S OWN FIGURES', W / 2, 236, { s: 19, f: 'Mono', w: 600, ls: 3, c: C.dim, al: 'center', a: seg(l, .3, .7) });
+  const B = [['FORD IN ASIA', 1, '×1'], ['FORD IN EUROPE', 2, '×2'], ['FORD IN AUSTRALIA', 4, 'NEARLY ×4']], u = 250;
+  B.forEach(([lab, v, tag], i) => { const y = 380 + i * 190, a0 = .5 + i * .9, kk = eio(seg(l, a0, a0 + 1.0)); if (l < a0) return;
+    txt(lab, 540, y + 10, { s: 32, f: 'Adv', ls: 3, c: i === 2 ? C.brass : C.cream, al: 'right', a: seg(l, a0, a0 + .3), id: 'cl' + i });
+    x.fillStyle = i === 2 ? C.brass : '#8d8574'; x.fillRect(580, y - 40, u * v * kk, 70);
+    txt(tag, 580 + u * v * kk + 24, y + 12, { s: 34, f: 'Adv', c: i === 2 ? C.brass : C.cream, a: seg(kk, .8, 1), id: 'ct' + i }); });
+  srcTag('FORD AUSTRALIA, 23 MAY 2013: COSTS "DOUBLE THAT OF EUROPE AND NEARLY FOUR TIMES FORD IN ASIA" (GOAUTO)', 80, 1040, .7); items(t, s, s.items);
+}
+// ── 2016: the screen ──
+function sScreen(t, s) {
+  const l = t - s.t0, z = lerp(1.0, s.z1 ?? .86, eio(LK(t, s))); x.fillStyle = '#080807'; x.fillRect(0, 0, W, H);
+  const sw = 1120, sh = 630, X = (W - sw) / 2, Y = 170; x.save(); x.translate(W / 2, Y + sh / 2); x.scale(z, z); x.translate(-W / 2, -(Y + sh / 2));
+  const gl = x.createRadialGradient(W / 2, Y + sh / 2, 100, W / 2, Y + sh / 2, 1100); gl.addColorStop(0, 'rgba(120,150,190,.18)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gl; x.fillRect(-400, -400, W + 800, H + 800);
+  x.fillStyle = '#111'; x.fillRect(X - 26, Y - 26, sw + 52, sh + 52);
+  cover(IM[s.img], X, Y, sw, sh, { z: lerp(1.02, 1.1, LK(t, s)), grade: 'm', fx: s.fx, fy: s.fy }); x.save(); x.globalAlpha = .16; for (let yy = Y; yy < Y + sh; yy += 4) hair(X, yy, X + sw, yy, '#000', 1.5); x.restore();
+  x.save(); x.globalAlpha = .9; x.fillStyle = 'rgba(14,13,12,.8)'; x.fillRect(X + 24, Y + 24, 540, 52); x.fillStyle = '#c0533c'; x.beginPath(); x.arc(X + 50, Y + 50, 9, 0, 7); x.fill(); x.restore();
+  txt('BROADMEADOWS · 7 OCTOBER 2016', X + 70, Y + 59, { s: 22, f: 'Adv', ls: 3, c: C.cream, id: 'sc' });
+  x.fillStyle = '#1a1917'; x.fillRect(W / 2 - 40, Y + sh + 26, 80, 120); x.restore();
+  for (let i = 0; i < 9; i++) { const hx = 200 + i * 190 + (i % 2) * 40, hy = 1000 + (i % 3) * 18, a = seg(l, AT(s, s.heads ?? 99) - s.t0 + i * .12, AT(s, s.heads ?? 99) - s.t0 + i * .12 + .6);
+    if (a <= 0) continue; x.save(); x.globalAlpha = a; x.fillStyle = '#020202'; x.beginPath(); x.arc(hx, hy, 58, 0, 7); x.fill(); x.fillRect(hx - 110, hy + 40, 220, 120); x.restore(); }
+  txt('THE SCREEN INSIDE THE GEELONG PLANT · RECONSTRUCTION', W / 2, 1058, { s: 15, f: 'Mono', w: 600, ls: 2, c: C.faint, al: 'center' });
+  srcTag(s.tag, 60, 58, .8); items(t, s, s.items);
+}
+// ── now: the site sign flips ──
+function sSign(t, s) {
+  const l = t - s.t0; cover(IM[s.img], 0, 0, W, H, { z: lerp(1.04, 1.12, LK(t, s)), grade: s.grade || 'm', fx: s.fx, fy: s.fy }); shade(0, 0, W, H, .5);
+  const steps = s.steps || [], cur = steps.filter(p => l >= AT(s, p.at) - s.t0), i = cur.length - 1; if (i < 0) return;
+  const p = steps[i], pv = i > 0 ? steps[i - 1].v : null, n = Math.max(...steps.map(q => q.v.length)), cw = Math.min(96, 1500 / n - 8);
+  x.save(); x.fillStyle = 'rgba(14,13,12,.85)'; x.fillRect((W - n * (cw + 8)) / 2 - 30, 330, n * (cw + 8) + 52, 210); x.restore();
+  flapRow((W - n * (cw + 8)) / 2, 350, cw, 170, p.v.padEnd(n), pv && pv.padEnd(n), t, s.t0 + AT(s, p.at) - s.t0, { st: .04, fd: .09, gap: 8 });
+  stamp(p.y, W / 2, 640, t, AT(s, p.at) + .5, { s: 64, rot: -3, seed: i + 1, id: 'sy' + i });
+  if (p.sub) txt(p.sub, W / 2, 740, { s: 26, f: 'Adv', ls: 4, c: C.cream, al: 'center', a: seg(t, AT(s, p.at) + .7, AT(s, p.at) + 1.1), sh: 'rgba(0,0,0,.9)', id: 'ss' + i });
+  srcTag(s.tag, 60, 58, .8); items(t, s, s.items);
+}
+function sTitle(t, s) { ground(); }   // the Works Town title clip is spliced over this at the finish
+function sEnd(t, s) {
+  const l = t - s.t0; cover(IM[s.img], 0, 0, W, H, { z: lerp(1, 1.05, LK(t, s)), grade: s.grade || 'm' }); shade(0, 0, W, H, lerp(.35, .9, seg(l, 3, 5)));
+  const L = FILM.credits || []; L.forEach((c, i) => txt(c, W / 2, 200 + i * 48, { s: i === 0 ? 42 : 22, f: i === 0 ? 'Adv' : 'Mono', w: 600, c: i === 0 ? C.cream : C.dim, al: 'center', a: seg(l, 3.5 + i * .15, 4.2 + i * .15), id: 'cr' + i }));
+}
+const SCN = { hero: sHero, print: sPrint, pair: sPair, wall: sWall, type: sType, card: sCard, tag: sTag, placard: sPlacard, map: sMap, letter: sLetter, houses: sHouses,
+  clock: sClock, heart: sHeart, cost: sCost, screen: sScreen, sign: sSign, title: sTitle, end: sEnd };
+
+function drawScene(s, t) { ERA = s.era || 'b'; ground(); (SCN[s.type] || ground)(t, s); if (!['tag', 'title', 'end', 'card', 'placard'].includes(s.type)) chip(t, s); }
+function render(t) {
+  NOW = t; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; ground();
+  const i = FILM.scenes.findIndex(s => t >= s.t0 && t < s.t1), s = FILM.scenes[i] || FILM.scenes[FILM.scenes.length - 1]; if (!s) return;
+  const p = FILM.scenes[i - 1];
+  if (p && s.xf && t < s.t0 + s.xf) { drawScene(p, t); const k = seg(t, s.t0, s.t0 + s.xf); x.save(); x.globalAlpha = k; drawScene(s, t); x.restore(); }
+  else drawScene(s, t);
+  const nx = FILM.scenes[i + 1]; if (nx && nx.type === 'tag' && t > s.t1 - .7) { const k = eio(seg(t, s.t1 - .7, s.t1)); x.save(); x.globalAlpha = k * .95; x.fillStyle = C.bg; x.fillRect(0, 0, W, H); x.restore(); }
+  subs(t);
+}
+window.render = render;
+window.TEXTS = t => { REC = []; render(t); const r = REC; REC = null; return r; };
+(async () => {
+  await Promise.all(['400 40px Sans', '500 40px Sans', '700 40px Sans', '400 40px Mono', '600 40px Mono', 'italic 400 40px SerifI', '700 40px Adv'].map(f => document.fonts.load(f)));
+  try { FILM = await (await fetch(new URLSearchParams(location.search).get('film') || 'film.json')).json(); } catch (e) { console.warn('no film.json'); }
+  SIZES = await (await fetch('assets/sizes.json')).json(); MAP = await (await fetch('assets/map.json')).json();
+  SPECK = makeSpeck(); makeGrain();
+  const names = new Set(); JSON.stringify(FILM, (k, v) => { if (typeof v === 'string' && /^[a-z0-9_]+$/.test(v) && v.length > 2) names.add(v); return v; });
+  await Promise.all([...names].filter(n => SIZES[n]).map(n => load(`assets/${n}.jpg`).then(im => { if (im) { im._n = n; IM[n] = im; } })));
+  window.DUR = FILM.dur; window.READY = true; render(0);
+})();
+</script></body></html>
