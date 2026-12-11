@@ -35,9 +35,9 @@ jobs:
           n = sys.argv[1]; S = json.load(open('film/shorts.json', encoding='utf-8'))[n]
           AN, ADV, SANS = 'film/fonts/Anton-Regular.ttf', 'film/title/fonts/texgyreadventor-bold.otf', 'sans.ttf'
           esc = lambda s: s.replace('\\', '\\\\').replace(':', '\\:').replace("'", "’").replace(',', '\\,')
-          L = S['lines']; y0 = 150 if len(L) == 3 else 230
-          top = ''.join(f",drawtext=fontfile={AN}:text='{esc(t)}':fontsize=150:fontcolor=0x{c}:x=(w-tw)/2:y={y0 + i * 160}" for i, (t, c) in enumerate(L))
-          sub = f",drawtext=fontfile={ADV}:text='{esc(S['sub'].upper())}':fontsize=34:fontcolor=0xA89E8A:x=(w-tw)/2:y={y0 + len(L) * 160 + 10}"
+          L = S['lines']; y0, fs, lh = (110, 132, 140) if len(L) == 3 else (230, 150, 160)
+          top = ''.join(f",drawtext=fontfile={AN}:text='{esc(t)}':fontsize={fs}:fontcolor=0x{c}:x=(w-tw)/2:y={y0 + i * lh}" for i, (t, c) in enumerate(L))
+          sub = f",drawtext=fontfile={ADV}:text='{esc(S['sub'].upper())}':fontsize=34:fontcolor=0xA89E8A:x=(w-tw)/2:y={y0 + len(L) * lh + 12}"
           foot = f",drawtext=fontfile={ADV}:text='FULL EPISODE · WORKS TOWN':fontsize=46:fontcolor=0xE3B653:x=(w-tw)/2:y=1560"
           parts = []
           for k, (a, b, kind) in enumerate(S['segs']):
